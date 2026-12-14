@@ -1,0 +1,23 @@
+name: kit
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  kit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -fsSL https://make.fun/c/best-fishing-game-20261213-1200/kit -o /tmp/kit.tar.gz
+          mkdir -p /tmp/kit vendor
+          tar -xzf /tmp/kit.tar.gz -C /tmp/kit
+          SRC=$(find /tmp/kit -type d -name starter | head -1)
+          echo "starter: $SRC"
+          cp "$SRC/vendor/makefun-game.ts" vendor/makefun-game.ts
+          cp "$SRC/main.ts" main.ts
+          sha256sum vendor/makefun-game.ts main.ts
+          git config user.name "k360999579-cell"
+          git config user.email "k360999579@gmail.com"
+          git add vendor/makefun-game.ts main.ts
+          git commit -m "Add make.fun kit vendor SDK and main.ts"
+          git push
